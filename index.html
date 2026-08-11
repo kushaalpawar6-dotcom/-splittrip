@@ -3,233 +3,185 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SplitTrip — Group Expense Splitter</title>
+<title>Group Expense Splitter</title>
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f6f7fb;color:#17181c}
-  .app{max-width:760px;margin:0 auto;padding:24px 16px 48px}
-  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
-  .logo{font-size:24px;font-weight:800}
-  .logo span{color:#635bff}
-  .reset{border:0;background:#fff;border:1px solid #e5e7eb;padding:9px 13px;border-radius:10px;cursor:pointer}
-  .card{background:#fff;border:1px solid #e8e9ef;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
-  h2{font-size:17px;margin:0 0 14px}
-  .row{display:flex;gap:10px}
-  input,select{width:100%;padding:12px;border:1px solid #dfe1e7;border-radius:10px;font-size:15px;outline:none;background:#fff}
-  input:focus,select:focus{border-color:#635bff;box-shadow:0 0 0 3px rgba(99,91,255,.1)}
-  button{font:inherit}
-  .primary{border:0;background:#635bff;color:#fff;padding:11px 16px;border-radius:10px;font-weight:650;cursor:pointer;white-space:nowrap}
-  .primary:hover{background:#5148ed}
-  .person-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .person{display:flex;align-items:center;gap:7px;background:#f1f2f7;padding:8px 10px;border-radius:999px;font-size:14px}
-  .remove{border:0;background:transparent;color:#777;cursor:pointer;font-size:17px;line-height:1}
-  .muted{color:#747780;font-size:13px}
-  .expense{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #eee;padding:12px 0}
-  .expense:first-child{border-top:0}
-  .expense-title{font-weight:650}
-  .expense-meta{font-size:13px;color:#777;margin-top:3px}
-  .amount{font-weight:750}
-  .empty{text-align:center;padding:18px;color:#777;font-size:14px}
-  .summary{background:#17181c;color:#fff;border-radius:16px;padding:18px}
-  .summary h2{color:#fff}
-  .balance-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px}
-  .balance{background:#24262d;border-radius:12px;padding:12px}
-  .balance-name{font-size:13px;color:#c7c9d0}
-  .balance-value{font-size:19px;font-weight:750;margin-top:4px}
-  .positive{color:#55d98b}.negative{color:#ff7777}.zero{color:#ddd}
-  .settle{margin-top:14px;background:#24262d;border-radius:12px;padding:12px}
-  .settle-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #363941;font-size:14px}
-  .settle-row:last-child{border-bottom:0}
-  .notice{font-size:13px;color:#747780;margin-top:9px}
-  @media(max-width:520px){.row{flex-direction:column}.primary{width:100%}}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#f5f7fb;color:#172033}
+.container{max-width:620px;margin:auto;padding:20px 14px 40px}
+h1{font-size:28px;margin:8px 0 4px}
+.sub{color:#667085;margin:0 0 22px}
+.card{background:white;border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 2px 12px rgba(20,30,50,.07)}
+h2{font-size:18px;margin:0 0 14px}
+.row{display:flex;gap:8px;margin-bottom:10px}
+input,select,button{font:inherit}
+input,select{width:100%;padding:12px;border:1px solid #d9dee8;border-radius:10px;background:#fff}
+button{border:0;border-radius:10px;padding:11px 15px;font-weight:600;cursor:pointer}
+.primary{background:#172033;color:white}
+.secondary{background:#eef2f7;color:#172033}
+.danger{background:#fff0f0;color:#c62828;padding:8px 10px}
+.person{display:flex;align-items:center;gap:8px;margin:8px 0}
+.person input{flex:1}
+.expense{padding:12px 0;border-bottom:1px solid #edf0f5}
+.expense:last-child{border-bottom:0}
+.expTop{display:flex;justify-content:space-between;font-weight:600}
+.small{font-size:13px;color:#667085;margin-top:4px}
+.total{font-size:25px;font-weight:800}
+.balance{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #edf0f5}
+.balance:last-child{border:0}
+.positive{color:#16834b}.negative{color:#c43d3d}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.notice{font-size:13px;color:#667085;line-height:1.45}
+.empty{color:#98a2b3;text-align:center;padding:12px}
+@media(max-width:480px){.row{flex-direction:column}.row button{width:100%}}
 </style>
 </head>
 <body>
-<div class="app">
-  <header>
-    <div class="logo">Split<span>Trip</span></div>
-    <button class="reset" id="resetBtn">Reset</button>
-  </header>
+<div class="container">
+  <h1>Group Expense Splitter</h1>
+  <p class="sub">Add people and expenses. Share the link with your group.</p>
 
-  <section class="card">
-    <h2>1. Add people</h2>
+  <div class="card">
+    <h2>1. People</h2>
+    <div id="people"></div>
     <div class="row">
-      <input id="personInput" placeholder="Enter person's name" autocomplete="off">
-      <button class="primary" id="addPersonBtn" type="button">+ Add person</button>
+      <input id="personName" placeholder="Enter person's name">
+      <button class="primary" onclick="addPerson()">Add person</button>
     </div>
-    <div class="person-list" id="peopleList"></div>
-    <div class="notice" id="peopleNotice">Add at least 2 people to start splitting.</div>
-  </section>
+  </div>
 
-  <section class="card">
-    <h2>2. Add an expense</h2>
-    <div class="row" style="margin-bottom:10px">
-      <input id="expenseName" placeholder="What was it? e.g. Dinner">
+  <div class="card">
+    <h2>2. Add expense</h2>
+    <div class="row">
+      <input id="expenseTitle" placeholder="What was it? e.g. Dinner">
       <input id="expenseAmount" type="number" min="0" step="0.01" placeholder="Amount ₹">
     </div>
     <div class="row">
-      <select id="paidBy"><option value="">Paid by...</option></select>
-      <button class="primary" id="addExpenseBtn" type="button">+ Add expense</button>
+      <select id="paidBy"></select>
+      <button class="primary" onclick="addExpense()">Add expense</button>
     </div>
-  </section>
+    <div id="expenseError" class="small"></div>
+  </div>
 
-  <section class="card">
+  <div class="card">
     <h2>Expenses</h2>
-    <div id="expenses"><div class="empty">No expenses yet.</div></div>
-  </section>
+    <div id="expenses"></div>
+  </div>
 
-  <section class="summary">
-    <h2>Who owes whom?</h2>
-    <div class="balance-grid" id="balances"></div>
-    <div class="settle" id="settlements"><div class="empty" style="color:#aaa">Add expenses to see settlements.</div></div>
-  </section>
+  <div class="card">
+    <h2>Summary</h2>
+    <div>Total spent</div>
+    <div class="total" id="total">₹0</div>
+    <div id="balances"></div>
+  </div>
+
+  <div class="card">
+    <div class="actions">
+      <button class="primary" onclick="copyLink()">🔗 Copy shareable link</button>
+      <button class="secondary" onclick="resetAll()">Reset</button>
+    </div>
+    <p class="notice">Your trip data is stored inside the shareable link. Refreshing the page keeps it. Anyone with the link can open the same expense list.</p>
+    <div id="copyStatus" class="small"></div>
+  </div>
 </div>
 
 <script>
-const state = { people: [], expenses: [] };
+let state = {people:[], expenses:[]};
 
-const $ = id => document.getElementById(id);
-
-function money(n){
-  return new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(n);
+function encodeState(){
+  const json=JSON.stringify(state);
+  const bytes=new TextEncoder().encode(json);
+  let binary="";
+  bytes.forEach(b=>binary+=String.fromCharCode(b));
+  return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 }
-
-function render(){
-  $('peopleList').innerHTML = state.people.length
-    ? state.people.map((p,i)=>`<div class="person">${escapeHtml(p)} <button class="remove" onclick="removePerson(${i})" aria-label="Remove ${escapeHtml(p)}">×</button></div>`).join('')
-    : '';
-
-  $('peopleNotice').textContent = state.people.length
-    ? `${state.people.length} ${state.people.length===1?'person':'people'} added.`
-    : 'Add at least 2 people to start splitting.';
-
-  const paidBy = $('paidBy');
-  const current = paidBy.value;
-  paidBy.innerHTML = '<option value="">Paid by...</option>' +
-    state.people.map(p=>`<option value="${escapeAttr(p)}">${escapeHtml(p)}</option>`).join('');
-  if(state.people.includes(current)) paidBy.value = current;
-
-  $('expenses').innerHTML = state.expenses.length
-    ? state.expenses.map((e,i)=>`
-      <div class="expense">
-        <div>
-          <div class="expense-title">${escapeHtml(e.name)}</div>
-          <div class="expense-meta">Paid by ${escapeHtml(e.payer)} · Split equally</div>
-        </div>
-        <div style="display:flex;align-items:center;gap:10px">
-          <div class="amount">${money(e.amount)}</div>
-          <button class="remove" onclick="removeExpense(${i})" title="Delete">×</button>
-        </div>
-      </div>`).join('')
-    : '<div class="empty">No expenses yet.</div>';
-
-  calculate();
+function decodeState(s){
+  try{
+    s=s.replace(/-/g,"+").replace(/_/g,"/");
+    while(s.length%4)s+="=";
+    const binary=atob(s);
+    const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }catch(e){return null}
 }
-
+function save(){
+  history.replaceState(null,"","#"+encodeState());
+  render();
+}
+function load(){
+  const raw=location.hash.slice(1);
+  if(raw){
+    const loaded=decodeState(raw);
+    if(loaded && Array.isArray(loaded.people) && Array.isArray(loaded.expenses)) state=loaded;
+  }
+  render();
+}
 function addPerson(){
-  const input = $('personInput');
-  const name = input.value.trim();
-  if(!name) return;
-  if(state.people.some(p=>p.toLowerCase()===name.toLowerCase())){
-    input.focus();
-    return;
-  }
+  const input=document.getElementById("personName");
+  const name=input.value.trim();
+  if(!name)return;
+  if(state.people.some(p=>p.toLowerCase()===name.toLowerCase())){alert("That person is already added.");return}
   state.people.push(name);
-  input.value = '';
-  input.focus();
-  render();
+  input.value="";
+  save();
 }
-
-function removePerson(index){
-  const name = state.people[index];
-  if(state.expenses.some(e=>e.payer===name)){
-    alert('This person has expenses. Remove those expenses first.');
-    return;
-  }
-  state.people.splice(index,1);
-  render();
+function removePerson(i){
+  const name=state.people[i];
+  if(state.expenses.some(e=>e.paidBy===name)){alert("Remove their expenses first.");return}
+  state.people.splice(i,1);
+  save();
 }
-
 function addExpense(){
-  const name = $('expenseName').value.trim();
-  const amount = Number($('expenseAmount').value);
-  const payer = $('paidBy').value;
-  if(state.people.length < 2){ alert('Add at least 2 people first.'); return; }
-  if(!name){ alert('Enter what the expense was for.'); return; }
-  if(!amount || amount <= 0){ alert('Enter a valid amount.'); return; }
-  if(!payer){ alert('Select who paid.'); return; }
-
-  state.expenses.push({name, amount, payer});
-  $('expenseName').value = '';
-  $('expenseAmount').value = '';
-  render();
+  const title=document.getElementById("expenseTitle").value.trim();
+  const amount=Number(document.getElementById("expenseAmount").value);
+  const paidBy=document.getElementById("paidBy").value;
+  const err=document.getElementById("expenseError");
+  if(!state.people.length){err.textContent="Add at least one person first.";return}
+  if(!title || !amount || amount<=0 || !paidBy){err.textContent="Enter the expense details.";return}
+  state.expenses.push({title,amount,paidBy});
+  document.getElementById("expenseTitle").value="";
+  document.getElementById("expenseAmount").value="";
+  err.textContent="";
+  save();
 }
-
-function removeExpense(index){
-  state.expenses.splice(index,1);
-  render();
+function removeExpense(i){state.expenses.splice(i,1);save()}
+function render(){
+  const people=document.getElementById("people");
+  people.innerHTML=state.people.length?state.people.map((p,i)=>`<div class="person"><input value="${esc(p)}" disabled><button class="danger" onclick="removePerson(${i})">Remove</button></div>`).join(""):`<div class="empty">No people added yet.</div>`;
+  const paid=document.getElementById("paidBy");
+  paid.innerHTML=state.people.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join("");
+  const ex=document.getElementById("expenses");
+  ex.innerHTML=state.expenses.length?state.expenses.map((e,i)=>`<div class="expense"><div class="expTop"><span>${esc(e.title)}</span><span>₹${money(e.amount)}</span></div><div class="small">Paid by ${esc(e.paidBy)} <button class="danger" onclick="removeExpense(${i})" style="float:right">Delete</button></div></div>`).join(""):`<div class="empty">No expenses yet.</div>`;
+  const total=state.expenses.reduce((s,e)=>s+e.amount,0);
+  document.getElementById("total").textContent="₹"+money(total);
+  renderBalances(total);
 }
-
-function calculate(){
-  const balances = {};
-  state.people.forEach(p=>balances[p]=0);
-  for(const e of state.expenses){
-    balances[e.payer] += e.amount;
-  }
-  const total = state.expenses.reduce((s,e)=>s+e.amount,0);
-  const share = state.people.length ? total/state.people.length : 0;
-  state.people.forEach(p=>balances[p] -= share);
-
-  $('balances').innerHTML = state.people.length
-    ? state.people.map(p=>{
-      const b=balances[p];
-      const cls=Math.abs(b)<0.005?'zero':b>0?'positive':'negative';
-      const label=Math.abs(b)<0.005?'Settled':b>0?`gets ${money(b)}`:`owes ${money(Math.abs(b))}`;
-      return `<div class="balance"><div class="balance-name">${escapeHtml(p)}</div><div class="balance-value ${cls}">${label}</div></div>`;
-    }).join('')
-    : '<div style="color:#aaa;font-size:14px">Add people first.</div>';
-
-  const settlements = makeSettlements(balances);
-  $('settlements').innerHTML = settlements.length
-    ? '<div style="font-weight:650;margin-bottom:5px">Suggested payments</div>' +
-      settlements.map(s=>`<div class="settle-row"><span>${escapeHtml(s.from)} → ${escapeHtml(s.to)}</span><strong>${money(s.amount)}</strong></div>`).join('')
-    : '<div style="color:#aaa;font-size:14px">No payments needed yet.</div>';
+function renderBalances(total){
+  const box=document.getElementById("balances");
+  if(!state.people.length){box.innerHTML="";return}
+  const paid={}; state.people.forEach(p=>paid[p]=0);
+  state.expenses.forEach(e=>{if(paid[e.paidBy]!=null)paid[e.paidBy]+=e.amount});
+  const share=state.people.length?total/state.people.length:0;
+  const balances=state.people.map(p=>({p,bal:paid[p]-share}));
+  box.innerHTML=balances.map(x=>`<div class="balance"><span>${esc(x.p)}</span><strong class="${x.bal>=0?'positive':'negative'}">${x.bal>=0?'+':'-'}₹${money(Math.abs(x.bal))}</strong></div>`).join("");
 }
-
-function makeSettlements(balances){
-  const creditors=[], debtors=[];
-  for(const [name,b] of Object.entries(balances)){
-    if(b>0.005) creditors.push({name,amount:b});
-    else if(b<-0.005) debtors.push({name,amount:-b});
-  }
-  const result=[];
-  let i=0,j=0;
-  while(i<debtors.length && j<creditors.length){
-    const amount=Math.min(debtors[i].amount,creditors[j].amount);
-    result.push({from:debtors[i].name,to:creditors[j].name,amount});
-    debtors[i].amount-=amount;
-    creditors[j].amount-=amount;
-    if(debtors[i].amount<0.005)i++;
-    if(creditors[j].amount<0.005)j++;
-  }
-  return result;
+function copyLink(){
+  navigator.clipboard.writeText(location.href).then(()=>{
+    document.getElementById("copyStatus").textContent="Link copied. Send it to your group.";
+  }).catch(()=>{
+    prompt("Copy this link:",location.href);
+  });
 }
-
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function escapeAttr(s){return escapeHtml(s);}
-
-$('addPersonBtn').addEventListener('click',addPerson);
-$('personInput').addEventListener('keydown',e=>{if(e.key==='Enter')addPerson();});
-$('addExpenseBtn').addEventListener('click',addExpense);
-$('expenseAmount').addEventListener('keydown',e=>{if(e.key==='Enter')addExpense();});
-$('expenseName').addEventListener('keydown',e=>{if(e.key==='Enter')$('expenseAmount').focus();});
-$('resetBtn').addEventListener('click',()=>{
-  if(confirm('Reset all people and expenses?')){
-    state.people=[]; state.expenses=[]; render();
+function resetAll(){
+  if(confirm("Delete this trip and all its expenses?")){
+    state={people:[],expenses:[]};
+    history.replaceState(null,"",location.pathname+location.search);
+    render();
   }
-});
-
-render();
+}
+function money(n){return Number(n).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+document.getElementById("personName").addEventListener("keydown",e=>{if(e.key==="Enter")addPerson()});
+load();
 </script>
 </body>
 </html>
